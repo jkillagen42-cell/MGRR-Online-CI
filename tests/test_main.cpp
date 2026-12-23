@@ -37,8 +37,18 @@ int main() {
     const auto& tests = test::registry();
     int passedTests = 0;
     int failedTests = 0;
+    size_t selectedTests = 0;
+#ifdef MGRR_TEST_FILTER
+    const std::string filter = MGRR_TEST_FILTER;
+#else
+    const std::string filter;
+#endif
     const auto start = std::chrono::steady_clock::now();
     for (const auto& test : tests) {
+        if (!filter.empty() && test.name.find(filter) == std::string::npos) {
+            continue;
+        }
+        ++selectedTests;
         const int failuresBefore = test::g_failures;
         const int checksBefore = test::g_checks;
         try {
@@ -69,8 +79,9 @@ int main() {
             std::cout << "  " << failure << "\n";
         }
     }
-    std::cout << "\nSummary: tests=" << tests.size() << " passed=" << passedTests
-              << " failed=" << failedTests << " checks=" << test::g_checks
+    std::cout << "\nSummary: tests=" << tests.size() << " selected=" << selectedTests
+              << " passed=" << passedTests << " failed=" << failedTests
+              << " checks=" << test::g_checks
               << " check_failures=" << test::g_failures << " elapsed_ms=" << elapsed << "\n";
     return test::g_failures == 0 && failedTests == 0 ? 0 : 1;
 }
