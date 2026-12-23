@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-build-and-test:
+    name: Linux build, unit tests, sanitizers, MinGW cross-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-i686
+
+      - name: Configure release build
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMGRR_BUILD_TESTS=ON
+
+      - name: Build release
+        run: cmake --build build --parallel
+
+      - name: Run release tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Configure sanitizer build
+        run: cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DMGRR_SANITIZE=ON -DMGRR_BUILD_TESTS=ON
+
+      - name: Build sanitizer tests
+        run: cmake --build build-asan --parallel
+
+      - name: Run sanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1:abort_on_error=0
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir build-asan --output-on-failure
+
+      - name: Cross-compile Windows x86 artifacts
+        run: |
+          cmake -S . -B build-mingw -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw32.cmake \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMGRR_BUILD_TESTS=ON \
+            -DMGRR_BUILD_ASI_PLUGIN=ON
+          cmake --build build-mingw --parallel
+          file build-mingw/mgro_cli.exe build-mingw/mgro_tests.exe build-mingw/MGRROnline.asi
+
+      - name: Upload Linux qualification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-logs
+          path: |
+            build/Testing/Temporary/LastTest.log
+            build-asan/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  windows-build-and-test:
+    name: Windows x86 build and native tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure Windows x86 build
+        run: cmake -S . -B build -A Win32 -DMGRR_BUILD_TESTS=ON -DMGRR_BUILD_ASI_PLUGIN=ON
+
+      - name: Build Windows x86 Release
+        run: cmake --build build --config Release --parallel
+
+      - name: Run native Windows tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: List Windows artifacts
+        shell: pwsh
+        run: Get-ChildItem -Recurse build/Release | Select-Object FullName,Length
+
+      - name: Upload Windows qualification artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgrr-online-windows-x86
+          path: |
+            build/Release/mgro_cli.exe
+            build/Release/mgro_tests.exe
+            build/Release/MGRROnline.asi
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Windows test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-log
+          path: build/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
+          retention-days: 14
