@@ -58,7 +58,7 @@ public:
     void setReceiveCallback(EndpointId node, ReceiveCallback callback);
     void update(Millis nowMs);
 
-    size_t pendingEvents() const { return events_.size(); }
+    size_t pendingEvents() const { return eventHeap_.size(); }
     size_t deliveredPackets() const { return deliveredPackets_; }
     size_t droppedPackets() const { return droppedPackets_; }
     size_t duplicatedPackets() const { return duplicatedPackets_; }

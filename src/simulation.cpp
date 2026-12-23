@@ -44,7 +44,7 @@ const EnemyState* findNearestEnemy(const WorldSnapshot& snapshot, const Vec3& po
 }  // namespace
 
 Simulation::Simulation(SimulationConfig config) : config_(std::move(config)), network_(config_.seed) {
-    if (config_.clientCount + 1 > kMaxPlayers) {
+    if (static_cast<size_t>(config_.clientCount) + 1 > kMaxPlayers) {
         config_.clientCount = static_cast<uint8_t>(kMaxPlayers - 1);
     }
     if (config_.maxPlayers < static_cast<uint8_t>(config_.clientCount + 1)) {

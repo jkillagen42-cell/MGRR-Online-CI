@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "mgrr/online/game_state.hpp"
+#include "mgrr/online/mock_game.hpp"
 #include "mgrr/online/protocol.hpp"
 #include "mgrr/online/wire.hpp"
 
