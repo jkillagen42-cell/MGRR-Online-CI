@@ -111,6 +111,13 @@ TEST_CASE(simulation_autoplay_completes_mission_and_synchronizes_clients) {
              static_cast<uint8_t>(2));
     CHECK_EQ(simulation.clientGame(0).authoritativeSnapshot().enemyCount,
              static_cast<uint8_t>(0));
+    const WorldSnapshot finalWorld = simulation.hostGame().snapshot();
+    const PlayerState* hostFinal = playerById(finalWorld, 1);
+    const PlayerState* clientFinal = playerById(finalWorld, 2);
+    REQUIRE(hostFinal != nullptr);
+    REQUIRE(clientFinal != nullptr);
+    CHECK(hostFinal->lastProcessedActionSequence > 0);
+    CHECK(clientFinal->lastProcessedActionSequence > 0);
 }
 
 TEST_CASE(simulation_player_death_and_respawn_replicate) {
@@ -214,6 +221,28 @@ TEST_CASE(simulation_host_termination_is_detected_without_crash) {
     simulation.setHostOnline(true);
     simulation.runTicks(20);
     CHECK(simulation.clientSession(0).state() == SessionState::HostLost);
+}
+
+TEST_CASE(simulation_client_expiry_removes_player_after_grace) {
+    SimulationConfig config = fastConfig(61);
+    config.connectionTimeoutMs = 400;
+    config.reconnectGraceMs = 800;
+    config.reconnectTimeoutMs = 1500;
+    config.pingIntervalMs = 100;
+    Simulation simulation(config);
+    simulation.start();
+    REQUIRE(simulation.waitForConnections(4000));
+    simulation.hostGame().startMission(simulation.nowMs());
+    simulation.setAutoPlay(false);
+    simulation.runForMs(300);
+    REQUIRE_EQ(simulation.hostGame().snapshot().playerCount, static_cast<uint8_t>(2));
+
+    simulation.setClientLinkConnected(0, false);
+    simulation.runForMs(2200);
+    CHECK_EQ(simulation.hostGame().snapshot().playerCount, static_cast<uint8_t>(1));
+    CHECK(simulation.hostSession().activePlayerIds().empty());
+    CHECK(simulation.hostSession().peers().empty());
+    CHECK(simulation.hostSession().statistics().peerTimeouts >= 1);
 }
 
 TEST_CASE(simulation_long_running_session_wraps_input_sequence) {
