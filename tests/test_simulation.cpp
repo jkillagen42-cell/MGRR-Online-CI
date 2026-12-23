@@ -205,6 +205,8 @@ TEST_CASE(simulation_host_termination_is_detected_without_crash) {
     REQUIRE(simulation.waitForConnections(4000));
     simulation.hostGame().startMission(simulation.nowMs());
     simulation.setAutoPlay(false);
+    simulation.runForMs(500);
+    REQUIRE(simulation.clientGame(0).hasAuthoritativeSnapshot());
     simulation.setHostOnline(false);
     simulation.runForMs(4000);
     CHECK(simulation.clientSession(0).state() == SessionState::HostLost);
