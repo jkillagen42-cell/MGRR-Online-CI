@@ -30,6 +30,9 @@ void recordFailure(const char* file, int line, const std::string& expression,
 }
 }  // namespace test
 
+#ifdef MGRR_TEST_COMPILE_ONLY
+int main() { return 0; }
+#else
 int main() {
     const auto& tests = test::registry();
     int passedTests = 0;
@@ -71,3 +74,5 @@ int main() {
               << " check_failures=" << test::g_failures << " elapsed_ms=" << elapsed << "\n";
     return test::g_failures == 0 && failedTests == 0 ? 0 : 1;
 }
+#endif
+
