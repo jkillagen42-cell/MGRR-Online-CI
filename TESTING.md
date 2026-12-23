@@ -77,4 +77,13 @@ The long-running simulation executes more than 66,000 input steps after mission 
 
 ## Exact final evidence
 
-The current test count, check count, compiler versions, workflow run URL, and artifact links are recorded in [STATUS.md](STATUS.md), [CLOUD-QUALIFICATION.md](CLOUD-QUALIFICATION.md), and [project-status.json](project-status.json).
+Final qualification at code commit `54096a495e5ad91b9b721911789fa6d2093613c6` (run https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352):
+
+- Registered/selected/passed: 34/34/34; failed: 0.
+- Checks: 264,579; check failures: 0.
+- Linux release: 0.11 s CTest time, 107 ms program elapsed.
+- Linux ASan/UBSan: 3.14 s CTest time, 3,054 ms program elapsed.
+- Native Windows job: passed the same suite, including the real UDP loopback test.
+- Windows CLI sim smoke and launcher Doctor: passed.
+
+Full identifiers and artifacts are in [STATUS.md](STATUS.md) and [project-status.json](project-status.json).

@@ -2,13 +2,18 @@
 
 ## What has been completed in the cloud
 
-- Native Windows MSVC Win32 Release build of the core, CLI, tests, and ASI scaffold.
-- Native Windows `ctest` execution, including the real UDP loopback test.
-- Native Windows CLI version/simulation smoke test and launcher Doctor execution.
-- MinGW-w64 i686 cross-build of `mgro_cli.exe`, `mgro_tests.exe`, and `MGRROnline.asi`.
-- Windows CI artifact upload with the three binaries.
+Final native Windows evidence at code commit `54096a495e5ad91b9b721911789fa6d2093613c6` (run https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/job/158316799739):
 
-The exact run, commit, test count, and artifact links are in [project-status.json](project-status.json).
+- Native Windows MSVC Win32 Release build of the core, CLI, tests, and ASI scaffold: passed (46 s).
+- Native Windows `ctest` execution, including the real UDP loopback test: passed (34-test suite).
+- PowerShell parser check of every `tools/windows/*.ps1`: passed.
+- CLI version/simulation smoke: passed; the mock mission completed at 4,450 ms simulated (267 ticks), boss phase 4, 3 enemies spawned/destroyed, 15 damage events, 3 boss-phase transitions, 89 snapshots (1 full, 88 delta), client applied 89 snapshots, 494 network packets delivered, 0 dropped.
+- Windows launcher Doctor: exit 0; no game was installed on the runner, so game discovery reported not found (expected).
+- MinGW-w64 i686 cross-build of `mgro_cli.exe`, `mgro_tests.exe`, and `MGRROnline.asi`: passed in the Linux job.
+- Windows CI artifact `mgrr-online-windows-x86` uploaded: `mgro_cli.exe` (184,320 bytes), `mgro_tests.exe` (352,256 bytes), `MGRROnline.asi` (9,728 bytes).
+  https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17628274356
+
+Exact run, commit, test count, and artifact links are in [project-status.json](project-status.json).
 
 ## What has not been completed
 

@@ -1,0 +1,200 @@
+{
+  "project": "MGRR-Online",
+  "organization": "S.M.U.T.T. — Strategic Matrix for Universally Theoretical Technologies",
+  "canonical_repository": "https://github.com/jkillagen42-cell/MGRR-Online",
+  "canonical_visibility": "private",
+  "public_ci_mirror": "https://github.com/jkillagen42-cell/MGRR-Online-CI",
+  "branch": "development",
+  "base_branch": "main",
+  "base_commit": "5ebd27c",
+  "pull_request": "https://github.com/jkillagen42-cell/MGRR-Online/pull/1",
+  "pull_request_state": "open",
+  "latest_verified_code_commit": "54096a495e5ad91b9b721911789fa6d2093613c6",
+  "status": "networking_foundation_and_mock_qualified_real_game_unverified",
+  "milestones": {
+    "M0_research_audit_licensing": "done_cloud",
+    "M1_standalone_networking_foundation": "done_cloud",
+    "M2_two_instance_mock_simulation": "done_mock",
+    "M3_player_movement_animation_replication": "in_progress_mock_only",
+    "M4_combat_enemy_replication": "in_progress_mock_only",
+    "M5_mission_checkpoint_replication": "in_progress_mock_only",
+    "M6_game_integration_adapter": "in_progress_no_hooks",
+    "M7_windows_build_diagnostic_qualification": "in_progress_retail_unverified",
+    "M8_physical_two_pc_proof_of_concept": "pending",
+    "M9_cooperative_mission_completion": "pending",
+    "M10_boss_and_special_mechanics": "pending",
+    "M11_full_campaign_compatibility": "pending",
+    "M12_stable_multiplayer_distribution": "pending"
+  },
+  "qualification_run": {
+    "url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352",
+    "run_id": 51253044352,
+    "linux_job_url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/job/158316799974",
+    "linux_job_result": "passed",
+    "linux_job_duration": "1m15s",
+    "windows_job_url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/job/158316799739",
+    "windows_job_result": "passed",
+    "windows_job_duration": "46s"
+  },
+  "tests": {
+    "registered": 34,
+    "selected": 34,
+    "passed": 34,
+    "failed": 0,
+    "checks": 264579,
+    "check_failures": 0,
+    "linux_release_ctest_seconds": 0.11,
+    "linux_release_program_elapsed_ms": 107,
+    "linux_sanitizer_ctest_seconds": 3.14,
+    "linux_sanitizer_program_elapsed_ms": 3054,
+    "native_windows_result": "passed",
+    "native_windows_udp_loopback_included": true,
+    "macos": "not_run"
+  },
+  "builds": {
+    "linux_release": {
+      "compiler": "GCC 15.2.0",
+      "generator": "CMake + Ninja",
+      "result": "passed"
+    },
+    "linux_asan_ubsan": {
+      "compiler": "GCC 15.2.0",
+      "mode": "Debug with AddressSanitizer, UndefinedBehaviorSanitizer, leak detection",
+      "result": "passed"
+    },
+    "mingw_i686_cross": {
+      "compiler": "MinGW-w64 GCC 13.0.0",
+      "result": "passed",
+      "outputs": [
+        "PE32 console mgro_cli.exe",
+        "PE32 console mgro_tests.exe",
+        "PE32 DLL MGRROnline.asi"
+      ]
+    },
+    "windows_native_x86": {
+      "compiler": "MSVC via GitHub windows-latest",
+      "architecture": "Win32",
+      "configuration": "Release",
+      "result": "passed"
+    }
+  },
+  "native_windows_smoke": {
+    "cli_version": "MGRR-Online 0.1.0 protocol=1 max_datagram=1200",
+    "simulation_exit_code": 0,
+    "simulation_ticks": 267,
+    "simulation_ms": 4450,
+    "mission_completed": true,
+    "boss_phase": 4,
+    "enemies_spawned": 3,
+    "enemies_destroyed": 3,
+    "damage_events": 15,
+    "boss_phase_transitions": 3,
+    "mission_completions": 1,
+    "snapshots_sent": 89,
+    "full_snapshots_sent": 1,
+    "delta_snapshots_sent": 88,
+    "client_snapshots_applied": 89,
+    "network_delivered_packets": 494,
+    "network_dropped_packets": 0,
+    "launcher_doctor_exit_code": 0,
+    "launcher_doctor_game_found": false,
+    "powershell_scripts_parse": "passed"
+  },
+  "artifacts": {
+    "windows_x86": {
+      "name": "mgrr-online-windows-x86",
+      "artifact_id": 17628274356,
+      "url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17628274356",
+      "zip_size_bytes": 245360,
+      "retention_days": 14,
+      "files": [
+        {"name": "mgro_cli.exe", "size_bytes": 184320},
+        {"name": "mgro_tests.exe", "size_bytes": 352256},
+        {"name": "MGRROnline.asi", "size_bytes": 9728}
+      ]
+    },
+    "linux_logs": {
+      "name": "linux-logs",
+      "artifact_id": 17628423733,
+      "url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17628423733",
+      "zip_size_bytes": 2372,
+      "retention_days": 14
+    },
+    "windows_test_log": {
+      "name": "windows-test-log",
+      "artifact_id": 17629625903,
+      "url": "https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17629625903",
+      "zip_size_bytes": 1170,
+      "retention_days": 14
+    }
+  },
+  "verified_functionality": [
+    "Bounded packet encode/decode with CRC-32 and magic/version checks",
+    "HMAC-SHA256 password handshake, session ID, session token, constant-time proof compare",
+    "Challenge/response/welcome/reject/resume lifecycle",
+    "Reliable ordered and unordered channels with fragmentation, retransmission, duplicate suppression, 16-bit sequence wrap and 64-bit ack bitfield",
+    "Snapshot full/delta encoding, field masks, removals, max entity bounds, chunking, bounded history",
+    "Local movement prediction, reconciliation, remote snapshot interpolation",
+    "Two-instance mock simulation with movement, combat, enemy AI, damage, death/respawn, mission completion, boss phase transitions",
+    "Latency 100-500 ms, jitter, loss, duplication, disconnect/resume, host termination, abrupt client expiry, long-running input wrap",
+    "Real UDP loopback handshake and fragmented reliable transfer on Linux and Windows",
+    "Native Windows MSVC build/tests; Linux GCC build/tests; ASan/UBSan; MinGW i686 cross-build",
+    "CLI version and deterministic simulation smoke; PowerShell launcher parse and Doctor"
+  ],
+  "experimental_functionality": [
+    "Mock Blade Mode flag and global time scale",
+    "Mock boss phases",
+    "Mock block/dodge/invulnerability",
+    "Mock local movement prediction"
+  ],
+  "unverified_assumptions": [
+    "Retail game executable version compatibility",
+    "Loading of MGRROnline.asi inside the retail game",
+    "Local player discovery in the retail game",
+    "Remote player spawn/destroy and animation in the retail game",
+    "Independent retail camera and HUD ownership",
+    "Retail enemy targeting for multiple players",
+    "Retail combat, block/parry/recoil/grab, DLC grabs, stealth, recovery items",
+    "Retail mission/checkpoint/cutscene synchronization",
+    "Retail Blade Mode, time dilation, Zandatsu, QTE, scripted finishers, character abilities",
+    "Real NAT traversal and two physical PCs"
+  ],
+  "failed_tests": [],
+  "outstanding_defects": [],
+  "known_operational_blockers": [
+    "Private repository GitHub Actions is blocked before jobs start by a billing/spending-limit message; the public mirror is used for free qualification.",
+    "No retail game executable, GPU game process, or second physical PC is available in the cloud."
+  ],
+  "physical_hardware_requirements": [
+    "Windows PC with a legitimate Metal Gear Rising: Revengeance installation",
+    "Compatible ASI loader setup",
+    "Second Windows PC with the same game build for the real target",
+    "LAN and direct-IP internet path for physical qualification",
+    "Keyboard/gamepad input available to each player"
+  ],
+  "next_recommended_actions": [
+    "Implement and verify clean-room local-player discovery on the recorded executable",
+    "Spawn and destroy one remote player entity safely",
+    "Replicate remote position/rotation and one animation state",
+    "Establish independent camera and HUD ownership",
+    "Add host-authoritative enemy targeting and combat",
+    "Add death/respawn, checkpoint, boss, and mission synchronization",
+    "Verify Blade Mode, Zandatsu, QTE, and scripted finishers one at a time",
+    "Run two physical PCs with the retail game and record exact results"
+  ],
+  "feasibility_verdict": {
+    "theoretically_possible": true,
+    "demonstrated_through_simulation": true,
+    "compiled_successfully": true,
+    "verified_against_actual_game": false,
+    "ultimate_success_condition": "two independent computers running separate copies of the retail game completing a cooperative campaign"
+  },
+  "licenses": {
+    "original_code": "MIT",
+    "game_assets_committed": false,
+    "upstream_code_copied": false,
+    "Jacky720_mgrr_multiplayer": "no license declared; do not copy without permission",
+    "Frouk3_mgr_plugin_sdk": "GPL-3.0",
+    "Nexus_mod_797": "custom permissions; derivative/asset/AI use restrictions"
+  }
+}

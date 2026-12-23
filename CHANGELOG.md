@@ -23,7 +23,8 @@
 - Ordered reorder buffer was too small to cover the maximum in-flight reliable window.
 - Snapshot prefix parsing read a 10-byte prefix from an 8-byte reader.
 - A host-termination test took the host offline before receiving any initial snapshot.
-- Host termination with a newly added client expiry/grace test and concurrent-combat assertions.
+- Added abrupt-client expiry/grace coverage and concurrent-combat assertions.
+- Final qualification: 34/34 tests and 264,579 checks passed in Linux release, Linux ASan/UBSan, native Windows, real UDP loopback, CLI smoke, and Windows launcher Doctor.
 
 ### Changed
 

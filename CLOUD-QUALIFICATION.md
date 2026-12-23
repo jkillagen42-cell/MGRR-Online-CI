@@ -40,12 +40,16 @@ The workflow `.github/workflows/ci.yml` defines two jobs:
 
 ## Verified results
 
-An earlier complete run on commit `5e20d8b` passed both jobs:
+Final qualification run on code commit `54096a495e5ad91b9b721911789fa6d2093613c6`:
 
-- Linux job: passed (38 seconds). Release tests passed, ASan/UBSan tests passed in 2.44 seconds, and the MinGW i686 cross-build produced PE32 console executables and a PE32 DLL named `MGRROnline.asi`.
-- Windows job: passed (52 seconds). Native MSVC build and native tests passed; artifacts were uploaded.
+- Run: https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352
+- Linux job: **passed** (1m15s, GCC 15.2.0). Release tests: 34/34 passed, 264,579 checks, 0 failures (0.11 s). ASan/UBSan with leak detection: 34/34 passed, 264,579 checks, 0 failures (3.14 s). MinGW-w64 i686 cross-build produced PE32 console executables and a PE32 DLL named `MGRROnline.asi`.
+- Windows job: **passed** (46s, MSVC Win32 Release). Native Windows tests passed (including the real UDP loopback test), all PowerShell launcher scripts parsed, the CLI simulation smoke test completed the mock mission at 4,450 ms simulated (267 ticks), and the launcher Doctor exited 0.
+- Windows artifact: `mgrr-online-windows-x86` (245,360 bytes) contains `mgro_cli.exe` (184,320 bytes), `mgro_tests.exe` (352,256 bytes), and `MGRROnline.asi` (9,728 bytes).
+  https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17628274356
+- Linux logs artifact: https://github.com/jkillagen42-cell/MGRR-Online-CI/actions/runs/51253044352/artifacts/17628423733
 
-The final run after documentation, launcher scripts, CLI version output, and the real UDP loopback test is recorded in [project-status.json](project-status.json) with the run URL, commit SHA, exact test count, and artifact identifiers.
+Exact identifiers are mirrored in [project-status.json](project-status.json).
 
 ## What cloud qualification demonstrates
 

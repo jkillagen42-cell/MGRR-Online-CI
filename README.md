@@ -32,7 +32,7 @@ Read [STATUS.md](STATUS.md) and [project-status.json](project-status.json) for e
 - `include/mgrr/online/` — public C++17 interfaces and state types.
 - `src/` — protocol, transport, reliability, session, snapshot, mock game, simulation, CLI.
 - `src/windows/asi_entry.cpp` — safe no-hook ASI scaffold.
-- `tests/` — 30+ registered test cases over protocol, crypto, reliability, sessions, snapshots, simulation, security, and real UDP loopback.
+- `tests/` — 34 registered test cases over protocol, crypto, reliability, sessions, snapshots, simulation, security, and real UDP loopback.
 - `tools/windows/` — environment, build, discovery, install/remove/rollback, and single launcher scripts.
 - `.github/workflows/ci.yml` — Linux, sanitizer, MinGW cross-build, and Windows MSVC runs.
 - `cmake/toolchain-mingw32.cmake` — i686 MinGW cross-compilation toolchain.
