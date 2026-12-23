@@ -899,7 +899,7 @@ void MockGameClient::processSnapshotBytes(const std::vector<uint8_t>& bytes) {
         requestFull_ = true;
         return;
     }
-    Reader prefix(bytes.data(), 8);
+    Reader prefix(bytes.data(), bytes.size());
     Tick tick = 0;
     uint32_t baselineTick = 0;
     uint8_t flags = 0;

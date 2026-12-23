@@ -32,7 +32,7 @@ public:
 
     static constexpr size_t kMaxInFlight = 48;
     static constexpr size_t kMaxReassemblySlots = 12;
-    static constexpr size_t kMaxOrderedBuffer = 32;
+    static constexpr size_t kMaxOrderedBuffer = 256;
     static constexpr uint32_t kResendIntervalMs = 100;
 
     explicit ReliableEndpoint(MessageCallback callback = {});

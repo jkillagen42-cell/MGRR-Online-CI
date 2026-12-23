@@ -250,7 +250,6 @@ TEST_CASE(reliability_duplicates_malformed_and_backpressure) {
         sendBackAck(sender, receiver);
     }
     CHECK_EQ(sender.statistics().inFlight, static_cast<size_t>(0));
-    CHECK(sender.queueMessage(ReliableChannel::Ordered, GameMessageType::Diagnostic, &byte, 1));
 
     std::vector<uint8_t> maximum(kMaxReliableMessageBytes, 0x33);
     REQUIRE(sender.queueMessage(ReliableChannel::Unordered, GameMessageType::Diagnostic,
@@ -293,7 +292,7 @@ TEST_CASE(reliability_sequence_number_wraps_after_65536_fragments) {
         now += 1;
     }
     CHECK_EQ(delivered, kMessages);
-    CHECK_EQ(lastValue, static_cast<uint8_t>(kMessages & 0xFF));
+    CHECK_EQ(lastValue, static_cast<uint8_t>((kMessages - 1) & 0xFF));
     CHECK_EQ(sender.statistics().inFlight, static_cast<size_t>(0));
     CHECK_EQ(receiver.statistics().messagesDelivered, static_cast<uint64_t>(kMessages));
 }

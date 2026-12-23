@@ -223,7 +223,10 @@ bool ReliableEndpoint::processData(uint16_t sequence, bool hasRemoteAck, uint16_
         ++statistics_.invalidFragments;
         return false;
     }
-    const size_t expectedLength = static_cast<size_t>(fragment.totalLength) - offset;
+    const size_t expectedLength =
+        fragment.fragmentIndex + 1 < fragment.fragmentCount
+            ? kMaxDataFragmentBytes
+            : static_cast<size_t>(fragment.totalLength) - offset;
     if (payloadLength != expectedLength) {
         ++statistics_.invalidFragments;
         return false;
