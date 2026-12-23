@@ -17,6 +17,10 @@
 
 using namespace mgrr::online;
 
+#ifndef MGRR_ONLINE_VERSION
+#define MGRR_ONLINE_VERSION "0.1.0-dev"
+#endif
+
 namespace {
 
 Millis steadyNowMs() {
@@ -42,6 +46,7 @@ void printUsage() {
     std::cout
         << "MGRR-Online diagnostic CLI\n\n"
         << "Commands:\n"
+        << "  version  Print version and protocol information\n"
         << "  sim   Run a deterministic multi-instance mock multiplayer simulation\n"
         << "  host  Host a mock UDP session for LAN/Internet connectivity checks\n"
         << "  join  Join a mock UDP host for LAN/Internet connectivity checks\n\n"
@@ -424,6 +429,12 @@ int main(int argc, char** argv) {
     const std::string command = argv[1];
     if (command == "--help" || command == "-h" || command == "help") {
         printUsage();
+        return 0;
+    }
+    if (command == "version" || command == "--version") {
+        std::cout << "MGRR-Online " << MGRR_ONLINE_VERSION
+                  << " protocol=" << kProtocolVersion
+                  << " max_datagram=" << kMaxDatagramBytes << "\n";
         return 0;
     }
     const Options options(argc, argv, 2);

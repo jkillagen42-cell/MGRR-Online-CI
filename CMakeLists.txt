@@ -41,6 +41,7 @@ endif()
 
 add_executable(mgro_cli src/cli.cpp)
 target_link_libraries(mgro_cli PRIVATE mgrro_core)
+target_compile_definitions(mgro_cli PRIVATE MGRR_ONLINE_VERSION="${PROJECT_VERSION}")
 if(NOT WIN32)
     target_compile_options(mgro_cli PRIVATE -Wall -Wextra -Wpedantic)
 endif()

@@ -1,9 +1,11 @@
 #include "test_harness.hpp"
 
 #include <array>
+#include <chrono>
 #include <cstring>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "mgrr/online/protocol.hpp"
@@ -141,6 +143,86 @@ SessionConfig clientConfigDefaults() {
 }
 
 }  // namespace
+
+TEST_CASE(session_udp_loopback_handshake_and_fragmentation) {
+    auto realNowMs = []() {
+        return static_cast<Millis>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                       std::chrono::steady_clock::now().time_since_epoch())
+                                       .count());
+    };
+    UdpTransport hostTransport;
+    REQUIRE(hostTransport.start(0));
+    REQUIRE(hostTransport.boundPort() != 0);
+    UdpTransport clientTransport;
+    REQUIRE(clientTransport.start(0));
+
+    SessionConfig hostConfig = hostConfigDefaults();
+    hostConfig.connectionTimeoutMs = 2000;
+    hostConfig.handshakeTimeoutMs = 3000;
+    hostConfig.pingIntervalMs = 200;
+    SessionConfig clientConfig = clientConfigDefaults();
+    clientConfig.connectionTimeoutMs = 2000;
+    clientConfig.handshakeTimeoutMs = 3000;
+    clientConfig.pingIntervalMs = 200;
+    RecordingObserver hostObserver;
+    RecordingObserver clientObserver;
+    HostSession host(hostTransport, hostConfig, &hostObserver);
+    ClientSession client(clientTransport, clientConfig, &clientObserver);
+
+    const Millis start = realNowMs();
+    host.start(start);
+    const EndpointId hostEndpoint =
+        clientTransport.resolve("127.0.0.1", hostTransport.boundPort(), start);
+    REQUIRE(hostEndpoint != kInvalidEndpoint);
+    client.start(hostEndpoint, start);
+
+    auto pumpUntil = [&](auto predicate, Millis timeoutMs) {
+        const Millis deadline = realNowMs() + timeoutMs;
+        while (realNowMs() < deadline) {
+            const Millis now = realNowMs();
+            hostTransport.update(now);
+            clientTransport.update(now);
+            host.update(now);
+            client.update(now);
+            if (predicate()) {
+                return true;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return predicate();
+    };
+
+    REQUIRE(pumpUntil([&] { return client.state() == SessionState::Connected; }, 3000));
+    REQUIRE(pumpUntil([&] { return host.activePlayerIds().size() == 1; }, 1000));
+
+    std::vector<uint8_t> payload(3000);
+    for (size_t i = 0; i < payload.size(); ++i) {
+        payload[i] = static_cast<uint8_t>((i * 11 + 3) & 0xFF);
+    }
+    host.sendReliable(2, ReliableChannel::Ordered, GameMessageType::Diagnostic, payload.data(),
+                      payload.size());
+    REQUIRE(pumpUntil(
+        [&] {
+            return !clientObserver.reliable.empty() &&
+                   clientObserver.reliable.back().payload == payload;
+        },
+        3000));
+
+    std::vector<uint8_t> reply(2500, 0x6B);
+    client.sendReliable(ReliableChannel::Ordered, GameMessageType::Diagnostic, reply.data(),
+                        reply.size());
+    REQUIRE(pumpUntil(
+        [&] {
+            return !hostObserver.reliable.empty() &&
+                   hostObserver.reliable.back().payload == reply;
+        },
+        3000));
+
+    client.stop();
+    host.stop();
+    clientTransport.stop();
+    hostTransport.stop();
+}
 
 TEST_CASE(session_handshake_and_authenticated_messages) {
     SessionConfig hostConfig = hostConfigDefaults();

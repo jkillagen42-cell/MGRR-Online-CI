@@ -49,6 +49,11 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: ctest --test-dir build-asan --output-on-failure
 
+      - name: Print test summaries
+        if: always()
+        run: |
+          grep -h "Summary:" build/Testing/Temporary/LastTest.log build-asan/Testing/Temporary/LastTest.log || true
+
       - name: Cross-compile Windows x86 artifacts
         run: |
           cmake -S . -B build-mingw -G Ninja \
@@ -86,6 +91,45 @@ jobs:
 
       - name: Run native Windows tests
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Print Windows test summary
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path build/Testing/Temporary/LastTest.log) {
+            Select-String -Path build/Testing/Temporary/LastTest.log -Pattern 'Summary:' | ForEach-Object { $_.Line }
+          }
+
+      - name: Parse Windows PowerShell launcher scripts
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path tools/windows -Filter '*.ps1' -File
+          $failed = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              Write-Host "PowerShell syntax errors in $($file.FullName):"
+              $errors | ForEach-Object { Write-Host $_.Message }
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Run CLI version and simulation smoke check
+        shell: pwsh
+        run: |
+          & .\build\Release\mgro_cli.exe version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\build\Release\mgro_cli.exe sim --clients 1 --seconds 30 --seed 1 --json
+          exit $LASTEXITCODE
+
+      - name: Run Windows launcher Doctor
+        shell: pwsh
+        run: |
+          & .\tools\windows\Start-MGRROnline.ps1 -Mode Doctor -CliPath .\build\Release\mgro_cli.exe -GamePath ''
+          exit $LASTEXITCODE
 
       - name: List Windows artifacts
         shell: pwsh
